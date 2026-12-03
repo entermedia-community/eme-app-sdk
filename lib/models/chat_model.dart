@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart' hide FormField;
+import 'package:material_ui/material_ui.dart' hide FormField;
 
 import '../auth/auth_service.dart';
 import '../utils/error_handler.dart';

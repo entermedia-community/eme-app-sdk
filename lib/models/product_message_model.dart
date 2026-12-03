@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Enum representing the supported product categories in chat.
 /// Easily extensible for future categories (events, micro-investments, services, etc.)

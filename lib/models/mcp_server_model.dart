@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Transport type used to connect to remote MCP Server
 enum McpTransportType {
