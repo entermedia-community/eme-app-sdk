@@ -315,6 +315,8 @@ class AgentContextValues {
   /// Set while the agent builds this message up; see [MessageStatus].
   final MessageStatus? messageStatus;
 
+  final Map<String, dynamic> raw;
+
   AgentContextValues({
     this.messageRenderType = MessageRenderType.text,
     this.content,
@@ -330,7 +332,8 @@ class AgentContextValues {
     this.confidence,
     this.isCorrect,
     this.messageStatus,
-  });
+    Map<String, dynamic>? raw,
+  }) : raw = Map.unmodifiable(raw ?? const <String, dynamic>{});
 
   void setInteractive(bool interactive) {
     this.interactive = interactive;
@@ -352,6 +355,7 @@ class AgentContextValues {
     confidence: confidence,
     isCorrect: isCorrect,
     messageStatus: status,
+    raw: raw,
   );
 
   factory AgentContextValues.fromJson(Map<String, dynamic> json) {
@@ -414,6 +418,7 @@ class AgentContextValues {
           ? null
           : bool.tryParse(json['iscorrect'].toString()),
       messageStatus: MessageStatus.tryParse(_nonEmpty(json['messagestatus'])),
+      raw: json,
     );
   }
 }
