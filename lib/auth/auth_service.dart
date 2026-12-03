@@ -136,7 +136,8 @@ class AuthService implements IAuthService {
         options: Options(
           headers: {'Content-Type': 'application/json'},
           sendTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
+          // The server sends the email before it replies.
+          receiveTimeout: const Duration(seconds: 60),
         ),
       );
 
@@ -166,9 +167,9 @@ class AuthService implements IAuthService {
         customKeys: {'email': cleanEmail},
       );
       return SendUserCodeResult(
-        status: SendUserCodeStatus.nouser,
+        status: SendUserCodeStatus.error,
         email: email,
-        allowGuestRegistration: true,
+        errorMessage: 'Could not send the code: $e',
       );
     }
   }
