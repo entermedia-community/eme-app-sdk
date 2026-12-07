@@ -164,7 +164,7 @@ class PushNotificationService implements UserPushSubscriber {
       StreamController<PushNotificationMessage>.broadcast();
 
   bool _isInitialized = false;
-  String? _fcmToken;
+  String? _fId;
   String _channelId = 'eme_high_importance_channel';
   String _channelName = 'EME Notifications';
   String _channelDescription =
@@ -174,9 +174,9 @@ class PushNotificationService implements UserPushSubscriber {
   Stream<PushNotificationMessage> get onMessage => _onMessageController.stream;
   Stream<PushNotificationMessage> get onMessageOpenedApp =>
       _onMessageOpenedAppController.stream;
-  Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
+  Stream<String> get onRegistered => _messaging.onRegistered;
 
-  String? get currentToken => _fcmToken;
+  String? get currentFid => _fId;
   bool get isInitialized => _isInitialized;
 
   /// Callback for notification tap
@@ -258,19 +258,19 @@ class PushNotificationService implements UserPushSubscriber {
         }
       }
 
-      // 9. Fetch and cache FCM token
-      await fetchFcmToken();
+      // 9. Fetch and cache FCM ID
+      await fetchFcmId();
 
-      // 10. Listen to token refresh
-      _messaging.onTokenRefresh.listen((newToken) {
-        _fcmToken = newToken;
-        debugPrint('[PushNotificationService] FCM Token refreshed: $newToken');
-        registerTokenWithBackend(token: newToken);
+      // 10. Listen to FCM ID register events
+      _messaging.onRegistered.listen((String fId) {
+        _fId = fId;
+        debugPrint('[PushNotificationService] FCM ID registered: $fId');
+        registerFIDWithBackend(fId: fId);
       });
 
       _isInitialized = true;
       debugPrint(
-        '[PushNotificationService] Initialized successfully. Token: $_fcmToken',
+        '[PushNotificationService] Initialized successfully. FCM ID: $_fId',
       );
       return true;
     } catch (e, stack) {
@@ -370,28 +370,28 @@ class PushNotificationService implements UserPushSubscriber {
     return settings;
   }
 
-  /// Get current FCM Token
-  Future<String?> fetchFcmToken() async {
+  /// Get current FCM ID
+  Future<String?> fetchFcmId() async {
     try {
-      _fcmToken = await _messaging.getToken();
-      if (_fcmToken != null) {
-        await SharedPref.saveString('fcm_token', _fcmToken!);
+      await _messaging.register();
+      if (_fId != null) {
+        await SharedPref.saveString('fcm_id', _fId!);
       }
-      return _fcmToken;
+      return _fId;
     } catch (e) {
-      debugPrint('[PushNotificationService] Failed to get FCM token: $e');
+      debugPrint('[PushNotificationService] Failed to get FCM ID: $e');
       return null;
     }
   }
 
-  /// Delete FCM Token
-  Future<void> deleteFcmToken() async {
+  /// Delete FCM ID
+  Future<void> deleteFcmId() async {
     try {
-      await _messaging.deleteToken();
-      _fcmToken = null;
-      await SharedPref.remove('fcm_token');
+      await _messaging.unregister();
+      _fId = null;
+      await SharedPref.remove('fcm_id');
     } catch (e) {
-      debugPrint('[PushNotificationService] Failed to delete FCM token: $e');
+      debugPrint('[PushNotificationService] Failed to delete FCM ID: $e');
     }
   }
 
@@ -430,7 +430,7 @@ class PushNotificationService implements UserPushSubscriber {
         await unsubscribeFromTopic(userTopic(userId));
       }
       await FirebaseAuth.instance.signOut();
-      await deleteFcmToken();
+      await deleteFcmId();
     } catch (e) {
       debugPrint('[PushNotificationService] Firebase sign-out failed: $e');
     }
@@ -530,13 +530,13 @@ class PushNotificationService implements UserPushSubscriber {
     );
   }
 
-  /// Register device FCM token with Entermedia backend
-  Future<bool> registerTokenWithBackend({
-    String? token,
+  /// Register device FCM ID with Entermedia backend
+  Future<bool> registerFIDWithBackend({
+    String? fId,
     String? siteroot,
     Map<String, dynamic>? extraData,
   }) async {
-    final fcm = token ?? _fcmToken ?? await fetchFcmToken();
+    final fcm = fId ?? _fId ?? await fetchFcmId();
     if (fcm == null || fcm.isEmpty) return false;
 
     final base = (siteroot ?? OpenI.instance?.settings.siteroot ?? '').trim();
@@ -570,12 +570,12 @@ class PushNotificationService implements UserPushSubscriber {
       );
 
       debugPrint(
-        '[PushNotificationService] Token registered with backend: ${response.statusCode}',
+        '[PushNotificationService] FCM ID registered with backend: ${response.statusCode}',
       );
       return response.statusCode == 200;
     } catch (e) {
       debugPrint(
-        '[PushNotificationService] Failed to register token with backend: $e',
+        '[PushNotificationService] Failed to register FCM ID with backend: $e',
       );
       return false;
     }

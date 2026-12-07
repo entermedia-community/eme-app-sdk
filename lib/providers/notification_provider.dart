@@ -11,7 +11,7 @@ final pushNotificationServiceProvider = Provider<PushNotificationService>((
 /// Future provider for getting/refreshing FCM token
 final fcmTokenProvider = FutureProvider<String?>((ref) async {
   final service = ref.watch(pushNotificationServiceProvider);
-  return service.fetchFcmToken();
+  return service.fetchFcmId();
 });
 
 /// Stream provider for listening to foreground notifications
