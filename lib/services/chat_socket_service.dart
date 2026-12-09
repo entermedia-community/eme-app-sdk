@@ -121,6 +121,7 @@ class ChatSocketService {
     Map<String, dynamic>? params,
     String? baseUrl,
     String endpoint = 'chat/connect.json',
+    void Function(Map<String, dynamic> response)? onResponse,
   }) async {
     final effectiveBase = _stripTrailingSlash(_resolveHttpBaseUrl(baseUrl));
     final effectiveUser = _resolveUserId();
@@ -173,6 +174,7 @@ class ChatSocketService {
       if (data is Map<String, dynamic>) {
         final channelId = data['channel'];
         if (channelId != null) {
+          onResponse?.call(data);
           return channelId.toString();
         }
       }
