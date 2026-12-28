@@ -35,6 +35,7 @@ kept being mistaken for a project: a project's team chat is a `channel` with
 | `lib/utils/dio.dart` | `DioUtil.dio` — the shared Dio with a cookie jar (persistent on mobile, in-memory on web). `validateStatus` accepts every status, so **you must check `statusCode` yourself**. |
 | `lib/utils/error_handler.dart` | `AppErrorHandler.recordNonFatal(e, stack, reason:, customKeys:)` → Crashlytics. |
 | `lib/auth/` | `IAuthService` / `AuthService` (email + one-time-code login: `sendusercode.json`, `token.json`), `AuthState`, `authProvider`, `currentUserProvider`, `isAuthenticatedProvider`. `AuthService.userId` / `AuthService.token` are static accessors used everywhere. |
+| `lib/widgets/auth/` | `EmeAuthView` (the login and sign up form every app uses) and `EmeOtpField` (code boxes). See the `eme-app-auth-page` skill. |
 | `lib/services/api_service.dart` | `IApiService` (the contract) + `ApiService` (Dio implementation). Servers, categories, join/leave, users, profile, products, chats, chat history, files, goals, transactions, blog posts. |
 | `lib/services/chat_socket_service.dart` | `ChatSocketService` singleton: `connectUser` (DM channel), `connectChat` (server channel), `connect` (WebSocket), `sendMessage`, `messageStream`, keep-alive and auto-reconnect. |
 | `lib/services/mcp_client_service.dart` | JSON-RPC client for user-added MCP servers: `connectAndDiscover`, `listTools`, `callTool`, `processUserMessage`. |
@@ -127,5 +128,5 @@ flutter test                      # all SDK tests
 flutter test test/mcp_test.dart   # one file
 ```
 
-Related skills: `eme-sdk-add-api-endpoint`, `eme-sdk-chat-messages`. For the UI side, see the
+Related skills: `eme-sdk-add-api-endpoint`, `eme-sdk-chat-messages`; for new apps `create-eme-app`. For the UI side, see the
 `eme-app-overview` skill in `eme-app-profile`.

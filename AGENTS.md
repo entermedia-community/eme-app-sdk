@@ -43,3 +43,19 @@ All Flutter apps under `eme-app-*` (profile, chatbot, datamanager, ...) sign in 
 **Riverpod**: all EME apps and the SDK use `flutter_riverpod ^3.5.0`. `StateNotifier`/`StateNotifierProvider`/`StateProvider` come from `package:flutter_riverpod/legacy.dart`; use `.value` (not `valueOrNull`).
 
 **Not supported**: app passwords (`emeapp.` prefix), per-app OTP code, hand-made Ed25519 key code.
+
+**Login UI**: apps show `EmeAuthView` (email, code, resend, sign up) and never build their own form. See the `eme-app-auth-page` skill.
+
+## 5. Creating and extending apps
+
+Skills in `.agents/skills/`. A new app always starts with `create-eme-app`, whose script gives every app the same structure.
+
+| Task | Skill |
+|---|---|
+| New app | `create-eme-app` |
+| Login and sign up page | `eme-app-auth-page` |
+| Tables, dashboard, screens | `eme-app-data-screens` |
+| Build and publish | `publish-eme-app` |
+| Work on the SDK itself | `eme-sdk-overview`, then `eme-sdk-add-api-endpoint` or `eme-sdk-chat-messages` |
+
+A change to `EmeAuthView`, `authProvider` or the exports can also affect the scaffold in `create-eme-app/templates/`: scaffold a throwaway app to check it.

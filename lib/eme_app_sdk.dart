@@ -20,6 +20,8 @@ export 'services/push_notification_service.dart';
 export 'services/shared_preferences.dart';
 
 // Widgets
+export 'widgets/auth/eme_auth_view.dart';
+export 'widgets/auth/eme_otp_field.dart';
 export 'widgets/field_value.dart';
 
 // Providers

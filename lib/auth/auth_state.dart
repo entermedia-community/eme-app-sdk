@@ -46,11 +46,12 @@ class SendUserCodeResult {
     final status = SendUserCodeStatus.fromString(rawStatus);
     final email = response['email']?.toString();
     final rawError = response['error']?.toString() ?? json['error']?.toString();
+    // Registration is open unless the server says otherwise.
     final allowGuest =
-        response['allowguestregistration'] == true ||
-        response['allowguestregistration'] == 'true' ||
-        json['allowguestregistration'] == true ||
-        json['allowguestregistration'] == 'true';
+        (response['allowguestregistration'] ?? json['allowguestregistration'])
+            ?.toString()
+            .toLowerCase() !=
+        'false';
 
     return SendUserCodeResult(
       status: status,
@@ -165,6 +166,12 @@ class AuthState {
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
   bool get isLoading => status == AuthStatus.authenticating;
+
+  /// True while the stored session is still being checked at startup, before
+  /// it is known whether the user has to sign in.
+  bool get isRestoring =>
+      status == AuthStatus.initial ||
+      (status == AuthStatus.authenticating && user == null && email == null);
   bool get isCodeSent => status == AuthStatus.codeSent;
   bool get isNeedRegistration => status == AuthStatus.needRegistration;
 
