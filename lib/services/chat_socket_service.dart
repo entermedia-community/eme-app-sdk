@@ -39,11 +39,17 @@ class ChatSocketService {
 
   final StreamController<ChatMessage> _messageController =
       StreamController<ChatMessage>.broadcast();
+  final StreamController<SocketConnectionState> _stateController =
+      StreamController<SocketConnectionState>.broadcast();
 
   // Getters
   Stream<ChatMessage> get messageStream => _messageController.stream;
   bool get isConnected => _connectionState == SocketConnectionState.connected;
   SocketConnectionState get connectionState => _connectionState;
+
+  /// Every change of [connectionState]. Messages sent by others while the
+  /// socket was down are not sent again, so load the history on `connected`.
+  Stream<SocketConnectionState> get connectionStream => _stateController.stream;
   String get currentChannelId => _channelId;
   String get currentUserId => _userId;
 
@@ -280,26 +286,33 @@ class ChatSocketService {
           : SocketConnectionState.reconnecting,
     );
 
+    WebSocketChannel? socket;
     try {
       final wsUri = _buildWebSocketUri();
 
       debugPrint('ChatSocketService connecting to: $wsUri');
 
-      _channel = WebSocketChannel.connect(wsUri);
-      await _channel!.ready;
+      socket = _channel = WebSocketChannel.connect(wsUri);
+      await socket.ready;
+      // Meanwhile disconnected, or connected to another channel.
+      if (!identical(_channel, socket)) {
+        unawaited(socket.sink.close());
+        return;
+      }
 
       debugPrint('ChatSocketService connected');
 
       _updateState(SocketConnectionState.connected);
       _startKeepAlive();
 
-      _streamSubscription = _channel!.stream.listen(
+      _streamSubscription = socket.stream.listen(
         _onMessageReceived,
         onError: _onSocketError,
         onDone: _onSocketDone,
         cancelOnError: false,
       );
     } catch (e, stack) {
+      if (socket != null && !identical(_channel, socket)) return;
       debugPrint('ChatSocketService connection error: $e');
       AppErrorHandler.recordNonFatal(
         e,
@@ -511,7 +524,9 @@ class ChatSocketService {
   }
 
   void _updateState(SocketConnectionState newState) {
+    if (_connectionState == newState) return;
     _connectionState = newState;
+    _stateController.add(newState);
   }
 
   String _generateSessionId() {
